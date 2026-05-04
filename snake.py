@@ -14,6 +14,12 @@ highscore = 0
 cell_size = 30
 cell_row_amount = int(WINDOW_WIDTH / cell_size)
 head_pos = [10, 10]
+game_speed = 2
+cell_start_progress = 50
+cell_progress = cell_start_progress
+dir = 0
+current_snake = [head_pos]
+game_over = False
 
 background_color = (255,255,255)
 line_color = (0,0,0)
@@ -28,23 +34,65 @@ while running:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
-        if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_RIGHT:
-                    pass
-                elif event.key == pygame.K_LEFT:
-                    pass
-                elif event.key == pygame.K_UP:
-                    pass
-                elif event.key == pygame.K_DOWN:
-                    pass
+        if not game_over:
+            if event.type == pygame.KEYDOWN and len(input_buffer) < 2:
+                if event.key == pygame.K_UP and dir != 2:
+                    dir = 0
+                elif event.key == pygame.K_RIGHT and dir != 3:
+                    dir = 1
+                elif event.key == pygame.K_DOWN and dir != 0:
+                    dir = 2
+                elif event.key == pygame.K_LEFT and dir != 1:
+                    dir = 3
 
-    screen.fill(background_color)
-    for i in range(int(WINDOW_WIDTH / cell_size)):
-         pygame.draw.rect(screen, line_color, (i * cell_size, 0, 1, WINDOW_HEIGHT))
-    pygame.draw.rect(screen, line_color, (WINDOW_WIDTH - 1, 0, 1, WINDOW_HEIGHT))
-    for i in range(int(WINDOW_HEIGHT / cell_size)):
-         pygame.draw.rect(screen, line_color, (0, i * cell_size, WINDOW_WIDTH, 1))
-    pygame.draw.rect(screen, line_color, (0, WINDOW_HEIGHT - 1, WINDOW_WIDTH, 1))
-    fill_cell(10, 10)
-    pygame.display.update()
+    if cell_progress > 0:
+        cell_progress -= game_speed
+        cell_progress = max(1, cell_progress)
+    else:
+        if len(input_buffer) > 0:
+            dir = input_buffer[0]
+            input_buffer.pop(0)
+        cell_progress = cell_start_progress
+        if dir == 0:
+            if head_pos[1] == 0:
+                game_over = True
+            else:
+                current_snake.append([head_pos[0], head_pos[1] - 1])
+                head_pos = [head_pos[0], head_pos[1] - 1]
+        if dir == 1:
+            if head_pos[0] == cell_row_amount:
+                game_over = True
+            else:
+                current_snake.append([head_pos[0] + 1, head_pos[1]])
+                head_pos = [head_pos[0] + 1, head_pos[1]]
+        if dir == 2:
+            if head_pos[1] == cell_row_amount:
+                game_over = True
+            else:
+                current_snake.append([head_pos[0], head_pos[1] + 1])
+                head_pos = [head_pos[0], head_pos[1] + 1]
+        if dir == 3:
+            if head_pos[0] == 0:
+                game_over = True
+            else:
+                current_snake.append([head_pos[0] - 1, head_pos[1]])
+                head_pos = [head_pos[0] - 1, head_pos[1]]
+    
+    if True: # displaying
+
+        screen.fill(background_color)
+        for i in range(int(WINDOW_WIDTH / cell_size)):
+            pygame.draw.rect(screen, line_color, (i * cell_size, 0, 1, WINDOW_HEIGHT))
+        pygame.draw.rect(screen, line_color, (WINDOW_WIDTH - 1, 0, 1, WINDOW_HEIGHT))
+        for i in range(int(WINDOW_HEIGHT / cell_size)):
+            pygame.draw.rect(screen, line_color, (0, i * cell_size, WINDOW_WIDTH, 1))
+        pygame.draw.rect(screen, line_color, (0, WINDOW_HEIGHT - 1, WINDOW_WIDTH, 1))
+
+        for cell in current_snake:
+            if cell == current_snake[-1]:
+                if dir == 0:
+                    pygame.draw.rect(screen, snake_color, (cell[0] * cell_size + cell_size * (cell_start_progress / cell_progress), cell[1] * cell_size, cell_size, cell_size * (1 - (cell_start_progress / cell_progress))))
+            fill_cell(cell[0], cell[1])
+
+        pygame.display.update()
     clock.tick(60)
