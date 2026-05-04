@@ -12,6 +12,15 @@ input_buffer = []
 score = 0
 highscore = 0
 cell_size = 30
+cell_row_amount = int(WINDOW_WIDTH / cell_size)
+head_pos = [10, 10]
+
+background_color = (255,255,255)
+line_color = (0,0,0)
+snake_color = (150, 0, 0)
+
+def fill_cell(x, y):
+     pygame.draw.rect(screen, snake_color, (x * cell_size, y * cell_size, cell_size + 1, cell_size + 1))
 
 running = True
 
@@ -29,12 +38,13 @@ while running:
                 elif event.key == pygame.K_DOWN:
                     pass
 
-    screen.fill((255,255,255))
+    screen.fill(background_color)
     for i in range(int(WINDOW_WIDTH / cell_size)):
-         pygame.draw.rect(screen, (0,0,0), (i * cell_size, 0, 1, WINDOW_HEIGHT))
-    pygame.draw.rect(screen, (0,0,0), (WINDOW_WIDTH - 1, 0, 1, WINDOW_HEIGHT))
+         pygame.draw.rect(screen, line_color, (i * cell_size, 0, 1, WINDOW_HEIGHT))
+    pygame.draw.rect(screen, line_color, (WINDOW_WIDTH - 1, 0, 1, WINDOW_HEIGHT))
     for i in range(int(WINDOW_HEIGHT / cell_size)):
-         pygame.draw.rect(screen, (0,0,0), (0, i * cell_size, WINDOW_WIDTH, 1))
-    pygame.draw.rect(screen, (0,0,0), (0, WINDOW_HEIGHT - 1, WINDOW_WIDTH, 1))
+         pygame.draw.rect(screen, line_color, (0, i * cell_size, WINDOW_WIDTH, 1))
+    pygame.draw.rect(screen, line_color, (0, WINDOW_HEIGHT - 1, WINDOW_WIDTH, 1))
+    fill_cell(10, 10)
     pygame.display.update()
     clock.tick(60)
