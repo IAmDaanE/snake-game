@@ -2,6 +2,10 @@
 
 A clone of the snake game we all know and love. Written in python using the pygame library.
 
+---
+
+<img width="895" height="541" alt="Schermafbeelding 2026-08-31 120418" src="https://github.com/user-attachments/assets/0e85b828-1f0b-4b6c-a5cf-c772ff6054b0" />
+
 ## Getting Started
 
 ### Getting the Source
