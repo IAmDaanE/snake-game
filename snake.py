@@ -15,8 +15,8 @@ highscore = 0
 cell_size = 30
 cell_row_amount = int(WINDOW_WIDTH / cell_size)
 head_pos = [10, 10]
-game_speed = 2
-cell_start_progress = 50
+game_speed = 4
+cell_start_progress = 48
 cell_progress = cell_start_progress
 direction = 0 # 0 = top, 1 = right, 2 = bottom, 3 = left
 current_snake = [[head_pos[0], head_pos[1] + 1], [head_pos[0], head_pos[1] + 2], head_pos]
@@ -29,19 +29,18 @@ play_again_rect = pygame.Rect(WINDOW_WIDTH / 2 - 200 / 2, 330, 200, 70)
 tail_frozen = False
 apple_pos = (0,0)
 
+previous_tail = None 
+
 background_color = (255,255,255)
 line_color = (0,0,0)
 snake_color = (0,0,150)
 apple_color = (255,0,0)
 
 def fill_cell(x, y):
-    pygame.draw.rect(screen, snake_color, (x * cell_size, y * cell_size, cell_size + 1, cell_size + 1))
-
-def get_snake_darkness():
-    return
+    pygame.draw.rect(screen, snake_color, (x * cell_size, y * cell_size, cell_size, cell_size))
 
 def reset():
-    global score, game_over, head_pos, current_snake, input_buffer, tail_frozen, cell_progress, direction
+    global score, game_over, head_pos, current_snake, input_buffer, tail_frozen, cell_progress, direction, previous_tail
     score = 0
     game_over = False
     head_pos = [10, 10]
@@ -50,6 +49,7 @@ def reset():
     tail_frozen = False
     cell_progress = cell_start_progress
     direction = 0
+    previous_tail = None
     spawn_apple()
 
 def check_highscore():
@@ -71,6 +71,7 @@ spawn_apple()
 running = True
 
 while running:
+    clock.tick(60)
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
@@ -97,132 +98,74 @@ while running:
                 direction = input_buffer[0]
                 input_buffer.pop(0)
             cell_progress = cell_start_progress
-            if direction == 0:
-                if head_pos[1] == 0:
-                    game_over = True
-                    check_highscore()
-                elif [head_pos[0], head_pos[1] - 1] in current_snake:
-                    game_over = True
-                    check_highscore()
-                elif [head_pos[0], head_pos[1] - 1] == apple_pos:
-                    tail_frozen = True
-                    score += 1
-                    spawn_apple()
-                    current_snake.append([head_pos[0], head_pos[1] - 1])
-                    head_pos = [head_pos[0], head_pos[1] - 1]
-                else:
-                    current_snake.append([head_pos[0], head_pos[1] - 1])
-                    head_pos = [head_pos[0], head_pos[1] - 1]
-                    tail_frozen = False
-                    current_snake.pop(0)
-            if direction == 1:
-                if head_pos[0] == cell_row_amount:
-                    game_over = True
-                    check_highscore()
-                elif [head_pos[0] + 1, head_pos[1]] in current_snake:
-                    game_over = True
-                    check_highscore()
-                elif [head_pos[0] + 1, head_pos[1]] == apple_pos:
-                    score += 1
-                    current_snake.append([head_pos[0] + 1, head_pos[1]])
-                    head_pos = [head_pos[0] + 1, head_pos[1]]
-                    tail_frozen = True
-                    spawn_apple()
-                else:
-                    current_snake.append([head_pos[0] + 1, head_pos[1]])
-                    head_pos = [head_pos[0] + 1, head_pos[1]]
-                    tail_frozen = False
-                    current_snake.pop(0)
-            if direction == 2:
-                if head_pos[1] == cell_row_amount - 1:
-                    game_over = True
-                    check_highscore()
-                elif [head_pos[0], head_pos[1] + 1] in current_snake:
-                    game_over = True
-                    check_highscore()
-                elif [head_pos[0], head_pos[1] + 1] == apple_pos:
-                    tail_frozen = True
-                    score += 1
-                    current_snake.append([head_pos[0], head_pos[1] + 1])
-                    head_pos = [head_pos[0], head_pos[1] + 1]
-                    spawn_apple()
-                else:
-                    current_snake.append([head_pos[0], head_pos[1] + 1])
-                    head_pos = [head_pos[0], head_pos[1] + 1]
-                    tail_frozen = False
-                    current_snake.pop(0)
-            if direction == 3:
-                if head_pos[0] == 0:
-                    game_over = True
-                    check_highscore()
-                elif [head_pos[0] - 1, head_pos[1]] in current_snake:
-                    game_over = True
-                    check_highscore()
-                elif [head_pos[0] - 1, head_pos[1]] == apple_pos:
-                    tail_frozen = True
-                    current_snake.append([head_pos[0] - 1, head_pos[1]])
-                    head_pos = [head_pos[0] - 1, head_pos[1]]
-                    score += 1
-                    spawn_apple()
-                else:
-                    current_snake.append([head_pos[0] - 1, head_pos[1]])
-                    head_pos = [head_pos[0] - 1, head_pos[1]]
-                    tail_frozen = False
-                    current_snake.pop(0)
+            
+            next_x, next_y = head_pos[0], head_pos[1]
+            if direction == 0: next_y -= 1
+            elif direction == 1: next_x += 1
+            elif direction == 2: next_y += 1
+            elif direction == 3: next_x -= 1
+
+            if next_x < 0 or next_x >= cell_row_amount or next_y < 0 or next_y >= cell_row_amount:
+                game_over = True
+                check_highscore()
+            elif [next_x, next_y] in current_snake[:-1]:
+                game_over = True
+                check_highscore()
+            elif [next_x, next_y] == apple_pos:
+                tail_frozen = True
+                score += 1
+                current_snake.append([next_x, next_y])
+                head_pos = [next_x, next_y]
+                previous_tail = None
+                spawn_apple()
+            else:
+                current_snake.append([next_x, next_y])
+                head_pos = [next_x, next_y]
+                tail_frozen = False
+                previous_tail = current_snake.pop(0)
 
     progress_ratio = cell_progress / cell_start_progress
 
-    if True: # displaying
-        if not game_over:
-            screen.fill(background_color)
-            
-            score_text = small_font.render(f"Score: {score:>3} | Highscore: {highscore:>3}", True, (0, 0, 0))
-            screen.blit(score_text, (WINDOW_WIDTH / 2 - score_text.get_width() / 2, WINDOW_HEIGHT - 5 - score_text.get_height()))
+    screen.fill(background_color)
+    
+    if not game_over:
+        pygame.draw.rect(screen, apple_color, (apple_pos[0] * cell_size, apple_pos[1] * cell_size, cell_size, cell_size))
 
-            pygame.draw.rect(screen, apple_color, (apple_pos[0] * cell_size, apple_pos[1] * cell_size, cell_size, cell_size))
+        for i in range(cell_row_amount + 1):
+            pygame.draw.line(screen, line_color, (i * cell_size, 0), (i * cell_size, WINDOW_HEIGHT - 30))
+            pygame.draw.line(screen, line_color, (0, i * cell_size), (WINDOW_WIDTH, i * cell_size))
 
-            for i in range(cell_row_amount):
-                pygame.draw.rect(screen, line_color, (i * cell_size, 0, 1, WINDOW_HEIGHT - cell_size))
-            pygame.draw.rect(screen, line_color, (WINDOW_WIDTH - 1, 0, 1, WINDOW_HEIGHT - cell_size))
-            for i in range(cell_row_amount):
-                pygame.draw.rect(screen, line_color, (0, (i + 1) * cell_size, WINDOW_WIDTH, 1))
-            pygame.draw.rect(screen, line_color, (0, 0, WINDOW_WIDTH, 1))
+        for cell in current_snake[:-1]:
+            fill_cell(cell[0], cell[1])
 
-            for i, cell in enumerate(current_snake):
-                if i == len(current_snake) - 1:
-                    if direction == 0:
-                        pygame.draw.rect(screen, snake_color, (cell[0] * cell_size, cell[1] * cell_size + cell_size * progress_ratio, cell_size, cell_size))
-                    elif direction == 1:
-                        pygame.draw.rect(screen, snake_color, (cell[0] * cell_size - cell_size * progress_ratio, cell[1] * cell_size, cell_size, cell_size))
-                    elif direction == 2:
-                        pygame.draw.rect(screen, snake_color, (cell[0] * cell_size, cell[1] * cell_size - cell_size * progress_ratio, cell_size, cell_size))
-                    elif direction == 3:
-                        pygame.draw.rect(screen, snake_color, (cell[0] * cell_size + cell_size * progress_ratio, cell[1] * cell_size, cell_size, cell_size))
-                elif i == 0:
-                    if tail_frozen:
-                        pygame.draw.rect(screen, snake_color, (cell[0] * cell_size, cell[1] * cell_size, cell_size, cell_size))
-                    else:
-                        if current_snake[1][1] > current_snake[0][1]:  # bottom
-                            pygame.draw.rect(screen, snake_color, (cell[0] * cell_size, (cell[1] * cell_size + (1 - progress_ratio) * cell_size), cell_size, cell_size))
-                        elif current_snake[1][1] < current_snake[0][1]: # top
-                            pygame.draw.rect(screen, snake_color, (cell[0] * cell_size, (cell[1] * cell_size), cell_size, cell_size * progress_ratio))
-                        elif current_snake[1][0] > current_snake[0][0]: # right
-                            pygame.draw.rect(screen, snake_color, ((cell[0] * cell_size + (1 - progress_ratio) * cell_size), cell[1] * cell_size, cell_size, cell_size))          
-                        else:                                           # left
-                            pygame.draw.rect(screen, snake_color, ((cell[0] * cell_size - (1 - progress_ratio) * cell_size), cell[1] * cell_size, cell_size, cell_size))
-                else:
-                    fill_cell(cell[0], cell[1])
+        head = current_snake[-1]
+        hx, hy = head[0] * cell_size, head[1] * cell_size
+        if direction == 0: hy += cell_size * progress_ratio
+        elif direction == 1: hx -= cell_size * progress_ratio
+        elif direction == 2: hy -= cell_size * progress_ratio
+        elif direction == 3: hx += cell_size * progress_ratio
+        pygame.draw.rect(screen, snake_color, (hx, hy, cell_size, cell_size))
 
-        else:
-            screen.fill((255,255,255))
-            game_over_text = big_font.render("GAME OVER", True, (200, 0, 0))
-            screen.blit(game_over_text, (WINDOW_WIDTH / 2 - game_over_text.get_width() / 2, 200))
-            score_text = medium_font.render(f"Score: {score} | Highscore: {highscore}", True, (0, 0, 0))
-            screen.blit(score_text, (WINDOW_WIDTH / 2 - score_text.get_width() / 2, 270))
-            pygame.draw.rect(screen, (0, 0, 0), play_again_rect, border_radius=4)
-            play_again_text = medium_font.render("Play Again", True, (255, 255, 255))
-            screen.blit(play_again_text, (WINDOW_WIDTH / 2 - play_again_text.get_width() / 2, play_again_rect.y + (play_again_rect.height - play_again_text.get_height()) / 2))
+        if not tail_frozen and previous_tail is not None:
+            tx, ty = previous_tail[0] * cell_size, previous_tail[1] * cell_size
+            next_cell = current_snake[0]
+            tx += (next_cell[0] - previous_tail[0]) * cell_size * (1.0 - progress_ratio)
+            ty += (next_cell[1] - previous_tail[1]) * cell_size * (1.0 - progress_ratio)
+            pygame.draw.rect(screen, snake_color, (tx, ty, cell_size, cell_size))
 
-        pygame.display.update()
+        score_text = small_font.render(f"Score: {score:>3} | Highscore: {highscore:>3}", True, (0, 0, 0))
+        screen.blit(score_text, (WINDOW_WIDTH / 2 - score_text.get_width() / 2, WINDOW_HEIGHT - 5 - score_text.get_height()))
+    else:
+        go_text = big_font.render("GAME OVER", True, (200, 0, 0))
+        screen.blit(go_text, (WINDOW_WIDTH / 2 - go_text.get_width() / 2, 200))
 
-    clock.tick(60)
+        score_text = medium_font.render(f"Score: {score:>3} | Highscore: {highscore:>3}", True, (0, 0, 0))
+        screen.blit(score_text, (WINDOW_WIDTH / 2 - score_text.get_width() / 2, 270))
+
+        pygame.draw.rect(screen, (0, 0, 0), play_again_rect, border_radius=4)
+        pa_text = medium_font.render("PLAY AGAIN", True, (255,255,255))
+        screen.blit(pa_text, (play_again_rect.centerx - pa_text.get_width() / 2, play_again_rect.centery - pa_text.get_height() / 2))
+
+    pygame.display.flip()
+
+pygame.quit()
