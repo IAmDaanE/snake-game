@@ -5,7 +5,7 @@ WINDOW_WIDTH = 600
 WINDOW_HEIGHT = 630
 
 pygame.init()
-screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT))
+screen = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SCALED | pygame.RESIZABLE)
 pygame.display.set_caption("Snake")
 clock = pygame.time.Clock()
 
