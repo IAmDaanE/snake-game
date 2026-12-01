@@ -15,8 +15,8 @@ highscore = 0
 cell_size = 30
 cell_row_amount = int(WINDOW_WIDTH / cell_size)
 head_pos = [10, 10]
-game_speed = 4
-cell_start_progress = 48
+game_speed = 5
+cell_start_progress = 50
 cell_progress = cell_start_progress
 direction = 0 # 0 = top, 1 = right, 2 = bottom, 3 = left
 current_snake = [[head_pos[0], head_pos[1] + 1], [head_pos[0], head_pos[1] + 2], head_pos]
